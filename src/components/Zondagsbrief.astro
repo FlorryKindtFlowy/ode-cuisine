@@ -25,6 +25,7 @@
         </label>
         <input class="zb-val" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <input type="hidden" name="bron" value="blok" />
+        <div class="cf-turnstile zb-check" data-sitekey="0x4AAAAAAGvfh_azSit0s871" data-appearance="interaction-only" data-language="nl"></div>
         <button class="knop zb-knop" type="submit"><span>Dek een plekje voor mij</span></button>
         <p class="zb-klein">Eén mail per week, geen reclame. Uitschrijven kan altijd, met één klik.</p>
         <p class="zb-fout" role="alert"></p>
@@ -104,6 +105,7 @@
           return;
         }
         fout.textContent = data.bericht;
+        (window as any).turnstile?.reset(form.querySelector('.cf-turnstile'));
       } catch {
         fout.textContent = 'Er ging iets mis. Probeer je het straks nog eens?';
       }
@@ -136,6 +138,7 @@
   }
   .zb-veld input::placeholder { color: rgba(79,61,74,.45); }
   .zb-veld input:focus { outline: none; border-bottom-color: var(--wijn); }
+  .zb-check:empty { display: none; }
   .zb-val { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .zb-knop { justify-self: start; margin-top: 4px; cursor: pointer; }
   .zb-knop:disabled { opacity: .7; cursor: wait; }
