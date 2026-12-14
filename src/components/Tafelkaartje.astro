@@ -15,6 +15,7 @@
       <input id="tk-email" type="email" name="email" required autocomplete="email" placeholder="jouw e-mail" />
       <input class="tk-val" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <input type="hidden" name="bron" value="kaartje" />
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGvfh_azSit0s871" data-appearance="interaction-only" data-language="nl" data-theme="dark" data-size="flexible"></div>
       <button type="submit" class="tk-knop">Dek een plekje</button>
     </form>
     <p class="tk-klein">Uitschrijven kan altijd, met één klik.</p>
@@ -109,6 +110,7 @@
           return;
         }
         fout.textContent = data.bericht || 'Er ging iets mis. Probeer je het straks nog eens?';
+        (window as any).turnstile?.reset(form.querySelector('.cf-turnstile'));
       } catch {
         fout.textContent = 'Er ging iets mis. Probeer je het straks nog eens?';
       }
