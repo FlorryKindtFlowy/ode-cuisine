@@ -3,6 +3,7 @@
 // Instellingen in Cloudflare › Workers & Pages › ode-cuisine › Settings › Variables and Secrets:
 //   RESEND_API_KEY      (Secret)
 //   RESEND_SEGMENT_ID   (Text)
+//   TURNSTILE_SECRET    (Secret, Cloudflare Turnstile: houdt spambots tegen)
 
 const SITE = 'https://www.odecuisine.be';
 const AFZENDER = 'Ode Cuisine <zondag@odecuisine.be>';
@@ -20,11 +21,27 @@ export async function onRequestPost({ request, env }) {
   const voornaam = String(veld.get('voornaam') || '').trim().slice(0, 60);
 
   if (veld.get('website')) return antwoord(true, 'Merci!'); // spamval
+  // Inschrijvingen die niet van onze eigen site komen, negeren we stil.
+  let herkomst = '';
+  try { herkomst = new URL(request.headers.get('Origin') || request.headers.get('Referer') || '').host; } catch {}
+  if (!['www.odecuisine.be', 'odecuisine.be'].includes(herkomst) && !herkomst.endsWith('.pages.dev')) {
+    return antwoord(true, 'Merci!');
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) {
     return antwoord(false, 'Dat e-mailadres klopt niet helemaal.');
   }
   if (!env.RESEND_API_KEY || !env.RESEND_SEGMENT_ID) {
     return antwoord(false, 'De inschrijving staat nog niet open. Probeer je het straks nog eens?');
+  }
+
+  // Cloudflare Turnstile: controleren of er een echte bezoeker achter zit.
+  if (env.TURNSTILE_SECRET) {
+    const token = String(veld.get('cf-turnstile-response') || '');
+    const echt = token && await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: request.headers.get('CF-Connecting-IP') || '' }),
+    }).then((r) => r.json()).then((d) => d.success === true).catch(() => false);
+    if (!echt) return antwoord(false, 'We konden niet bevestigen dat je geen robot bent. Probeer je het nog eens?');
   }
 
   const resend = (pad, body) => fetch(`https://api.resend.com${pad}`, {
