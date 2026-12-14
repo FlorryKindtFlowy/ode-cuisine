@@ -120,6 +120,8 @@ const huidig = (p: string) => (pad.startsWith(p) ? 'page' : undefined);
       if (odeKeuze === 'ja') window.odeLaadPixel();
     </script>
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-88NY39C14N"></script>
+    <!-- Cloudflare Turnstile: onzichtbare spamcontrole voor de inschrijving Ode Zondag -->
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   </head>
   <body class={Astro.url.pathname === "/" ? "home" : undefined}>
     <header class="kop">
